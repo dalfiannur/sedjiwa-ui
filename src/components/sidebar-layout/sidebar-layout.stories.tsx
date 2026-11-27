@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../button";
 import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "../breadcrumb";
+import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
@@ -70,6 +78,33 @@ export const Default: Story = {
       <div className="bg-card mt-6 rounded-lg border p-6 text-sm">
         Kartu naik lagi di atas konten — tangga tiga tingkat yang sama di kedua mode.
       </div>
+    </SidebarLayout>
+  ),
+};
+
+/** Breadcrumb di slot `headerContent`: sesudah pemicu sidebar, sebelum aksi. */
+export const DenganBreadcrumb: Story = {
+  render: () => (
+    <SidebarLayout
+      sidebar={<DemoSidebar />}
+      headerContent={
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>Penjualan</BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbLink href="#">SPK</BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>SPK-2026-0002</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      }
+      headerActions={<Button variant="outline" size="sm">Tema</Button>}
+    >
+      <h1 className="text-2xl font-semibold tracking-tight">SPK-2026-0002</h1>
     </SidebarLayout>
   ),
 };

@@ -49,6 +49,34 @@ describe("<SidebarLayout />", () => {
     expect(header).toContainElement(screen.getByRole("button", { name: "Tema" }));
   });
 
+  // Slot kiri untuk breadcrumb atau judul: duduk sesudah pemicu sidebar dan
+  // sebelum aksi, supaya urutan bacanya sama dengan urutan tampilnya.
+  it("menaruh isi header di antara pemicu sidebar dan aksi", () => {
+    render(
+      <Shell
+        headerContent={<nav aria-label="Breadcrumb">Penjualan / SPK</nav>}
+        headerActions={<button type="button">Tema</button>}
+      />,
+    );
+    const header = screen.getByRole("banner");
+    const trigger = screen.getByRole("button", { name: /sidebar/i });
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    const action = screen.getByRole("button", { name: "Tema" });
+
+    expect(header).toContainElement(crumbs);
+    expect(trigger.compareDocumentPosition(crumbs)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(crumbs.compareDocumentPosition(action)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  // Breadcrumb yang panjang harus memendek di dalam slotnya, bukan mendorong
+  // aksi keluar dari header. min-w-0 yang mengizinkan anak flex menyusut.
+  it("membuat slot isi header mengisi sisa lebar dan boleh menyusut", () => {
+    const { container } = render(<Shell headerContent={<span>jejak</span>} />);
+    const slot = container.querySelector('[data-slot="sidebar-layout-header-content"]');
+    expect(slot).toHaveClass("min-w-0", "flex-1");
+    expect(slot).toHaveTextContent("jejak");
+  });
+
   // Header dan takik di balik sudut membulat sama-sama bg-sidebar; konten
   // bg-surface. Perbedaan nada itulah yang memisahkan keduanya — tidak ada
   // border-b yang memikulnya, jadi kelas ini yang menjaga pemisahan tetap ada.

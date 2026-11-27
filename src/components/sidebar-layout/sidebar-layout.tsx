@@ -10,6 +10,12 @@ export type SidebarLayoutProps = {
    * memilih router untuk siapa pun.
    */
   sidebar: React.ReactNode;
+  /**
+   * Isi header di sebelah pemicu sidebar — biasanya breadcrumb atau judul
+   * halaman. Mengisi sisa lebar dan boleh menyusut, jadi isi yang panjang
+   * harus memotong dirinya sendiri (`truncate`) alih-alih mendorong aksi.
+   */
+  headerContent?: React.ReactNode;
   /** Sisi kanan header. Pemicu sidebar sudah dipasang di sisi kiri. */
   headerActions?: React.ReactNode;
   /** Isi halaman. */
@@ -41,6 +47,7 @@ export type SidebarLayoutProps = {
  */
 export function SidebarLayout({
   sidebar,
+  headerContent,
   headerActions,
   children,
   contentClassName,
@@ -69,7 +76,15 @@ export function SidebarLayout({
           className="bg-sidebar sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 px-4"
         >
           <SidebarTrigger />
-          <div className="flex-1" />
+          {/* Pembungkusnya selalu ada, dengan atau tanpa isi: ia juga pengganjal
+              yang mendorong aksi ke kanan. min-w-0 karena anak flex tidak mau
+              menyusut di bawah lebar isinya tanpa itu. */}
+          <div
+            data-slot="sidebar-layout-header-content"
+            className="flex min-w-0 flex-1 items-center"
+          >
+            {headerContent}
+          </div>
           {headerActions}
         </header>
 
