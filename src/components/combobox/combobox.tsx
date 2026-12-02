@@ -472,6 +472,11 @@ function ComboboxImpl<T>(
     <>
       <Popover
         open={open}
+        // Modal, like Select: the list is portalled to <body>, so inside a
+        // Dialog a non-modal popover sits outside the dialog's scroll lock,
+        // which cancels every wheel and touch scroll over the list. A modal
+        // popover takes the lock itself while it is open.
+        modal
         onOpenChange={(next) => {
           if (disabled) return;
           setOpen(next);
