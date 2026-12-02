@@ -1,7 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { expect, userEvent, within } from "storybook/test";
 import { Combobox } from "./combobox";
+import { Button } from "../button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../dialog";
 import type { FieldSurfaceVariants } from "../../lib/field-surface.variants";
 import {
   Form,
@@ -660,5 +670,70 @@ export const InRHFForm: Story = {
       );
     }
     return <RHFExample />;
+  },
+};
+
+const MANY: Fruit[] = Array.from({ length: 40 }, (_, i) => ({
+  id: `item-${i + 1}`,
+  name: `Item ${i + 1}`,
+}));
+
+/**
+ * The list is portalled to `<body>`, outside the dialog. A non-modal popover
+ * left it outside the dialog's scroll lock, which swallowed every wheel and
+ * touch scroll over the list. The play function guards that: a wheel over an
+ * option must not be cancelled.
+ */
+export const InDialog: Story = {
+  render: function Render() {
+    const [value, setValue] = useState<string | null>(null);
+    return (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Open dialog</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Pick an item</DialogTitle>
+            <DialogDescription>The list scrolls inside the dialog.</DialogDescription>
+          </DialogHeader>
+          <Combobox<Fruit>
+            options={MANY}
+            value={value}
+            onValueChange={setValue}
+            getOptionValue={(o) => o.id}
+            getOptionLabel={(o) => o.name}
+            placeholder="Pick an item"
+            aria-label="Item"
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Open dialog" }));
+
+    // Radix portals both the dialog and the list outside the story canvas.
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByRole("combobox", { name: "Item" }));
+    const listbox = await body.findByRole("listbox");
+    await expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight);
+
+    const wheel = new WheelEvent("wheel", {
+      deltaY: 100,
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    });
+    body.getByRole("option", { name: "Item 3" }).dispatchEvent(wheel);
+    await expect(wheel.defaultPrevented).toBe(false);
+
+    // Picking still works with the modal popover in front.
+    await userEvent.click(body.getByRole("option", { name: "Item 3" }));
+    // find, not get: the trigger stays aria-hidden until the list has closed.
+    await expect(await body.findByRole("combobox", { name: "Item" })).toHaveTextContent(
+      "Item 3",
+    );
   },
 };

@@ -963,6 +963,9 @@ describe("RHF integration", () => {
     await user.click(screen.getByLabelText("Fruit"));
     await user.click(screen.getByRole("option", { name: /apple/i }));
     await user.click(screen.getByRole("option", { name: /cherry/i }));
+    // The popover is modal: while the list is open the rest of the page is
+    // inert, so it has to close before the submit button can be reached.
+    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: /submit/i }));
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ fruit: ["apple", "cherry"] }),
